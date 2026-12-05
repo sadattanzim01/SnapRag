@@ -2,6 +2,10 @@
 
 Chat with your documents. Upload PDFs and images, ask questions, and get answers with the exact sources they came from. Ask for a new document (a summary, a study guide, a comparison) and it opens as a PDF next to the chat.
 
+**Live demo:** https://snap-rag.vercel.app
+
+The backend runs on Render's free tier and sleeps when idle, so the first request after a quiet period can take about 50 seconds.
+
 <img width="1502" height="721" alt="Screenshot 2026-12-04 at 8 26 42 PM" src="https://github.com/user-attachments/assets/041338a4-c94d-44c7-b88c-db4178cd72bb">
 
 
@@ -56,8 +60,8 @@ Flask saves the file and extracts text
 Text is split into 200-word chunks with 50 words of overlap
         |
         v
-Each chunk is embedded (all-MiniLM-L6-v2, 384 numbers)
-and stored in SQLite
+Each chunk is embedded with Voyage AI (voyage-4-lite)
+and stored in Postgres (Neon)
         |
         v
 Question arrives -> embed it -> cosine similarity
@@ -81,13 +85,15 @@ document as a PDF (html2pdf.js)
 |---|---|
 | **Python 3.12** | Server language |
 | **Flask** | Web framework and API routes (organized with blueprints) |
-| **SQLite** | Stores documents, chunks, and embeddings |
+| **Neon Postgres (psycopg)** | Stores documents, chunks, and embeddings in production. SQLite is used locally and in tests |
 | **pdfplumber** | Reads the text layer of PDFs |
 | **Tesseract + pytesseract** | OCR for scanned pages and the image fallback |
 | **Pillow** | Image handling (rotation, resizing, format conversion) |
-| **sentence-transformers** | Local embeddings with `all-MiniLM-L6-v2` |
+| **Voyage AI SDK** | Embeddings with voyage-4-lite |
 | **Anthropic SDK** | Claude for answers, documents, and image reading |
 | **pytest** | Backend test suite |
+| **gunicorn** | Production WSGI server |
+| **Docker** | Container image for deployment, includes Tesseract |
 
 ### Frontend
 | Tool | Purpose |
@@ -104,9 +110,15 @@ document as a PDF (html2pdf.js)
 | Tool | Purpose |
 |---|---|
 | **Claude (claude-sonnet-4-6)** | Answers questions, writes documents, reads images |
-| **all-MiniLM-L6-v2** | Turns text into embeddings for search |
-
+| **Voyage AI (voyage-4-lite)** | Turns text into embeddings for search |
 ---
+
+### Hosting
+| Tool | Purpose |
+|---|---|
+| **Vercel** | Hosts the React frontend |
+| **Render** | Hosts the Flask API as a Docker container (free tier) |
+| **Neon** | Serverless Postgres database |
 
 ## How the Main Parts Work
 
@@ -114,7 +126,7 @@ document as a PDF (html2pdf.js)
 PDFs are read page by page with pdfplumber. If a page has no text layer it is treated as a scan and read with Tesseract. Images are sent to Claude with a prompt to transcribe all visible text and add a short description, without guessing. If that call fails, Tesseract reads the image instead, so an upload never fails because of the API.
 
 ### Chunking and embeddings
-Text is split into chunks of 200 words that share 50 words with the next chunk, so sentences at the edges are not lost. Each chunk is embedded in one batch and stored as JSON in SQLite.
+Text is split into chunks of 200 words that share 50 words with the next chunk, so sentences at the edges are not lost. Chunks are embedded in batches of 64 with Voyage AI and stored as JSON text in Postgres (SQLite when running locally).
 
 ### Retrieval
 The question is embedded the same way, then compared with every chunk using cosine similarity. The top 8 chunks go to Claude. If you have ticked specific documents, only their chunks are searched.
@@ -143,7 +155,7 @@ When you ask for a new document, Claude wraps it in `<document title="...">` tag
 
 ## Testing
 
-The backend has 44 tests covering uploads, deletes, retrieval, chat, document generation, and image reading. They run against a temporary database and a fake Claude client, so they are fast, free, and never touch real data.
+The backend has 44 tests covering uploads, deletes, retrieval, chat, document generation, and image reading. They run against a temporary SQLite database, a fake Claude client, and fake embeddings, so they are fast, free, need no API keys, and never touch real data.
 
 ```bash
 cd server
@@ -163,6 +175,7 @@ python -m pytest -v
 - Node.js 20+
 - [Tesseract](https://github.com/tesseract-ocr/tesseract) (`brew install tesseract` on macOS)
 - An Anthropic API key
+- A Voyage AI API key
 
 ### Setup
 
@@ -191,6 +204,10 @@ ANTHROPIC_API_KEY=your_anthropic_key
 ```
 
 Optional: set `REACT_APP_API_URL` in `client/.env` if the backend is not at `http://127.0.0.1:5001/api`.
+ANTHROPIC_API_KEY=your_anthropic_key
+VOYAGE_API_KEY=your_voyage_key
+# Optional: use Postgres instead of the local SQLite file
+DATABASE_URL=your_postgres_connection_string
 
 ### Run
 
@@ -205,7 +222,7 @@ cd client
 npm start
 ```
 
-The first backend start downloads the embedding model (about 90 MB), so it takes a little longer.
+Without DATABASE_URL, data is stored in a local SQLite file.
 
 ---
 
