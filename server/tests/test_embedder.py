@@ -56,7 +56,7 @@ def test_most_relevant_document_ranks_first(isolated_db):
     add_document('cats.pdf', 'Cats purr, chase mice and sleep in the sun.')
     add_document('money.pdf', 'The stock market fell as interest rates rose.')
 
-    results = find_relevant_chunks('what do kittens do?')
+    results = find_relevant_chunks('what do cats do?')
 
     assert results[0]['filename'] == 'cats.pdf'
 
@@ -65,7 +65,7 @@ def test_search_can_be_limited_to_chosen_documents(isolated_db):
     add_document('cats.pdf', 'Cats purr, chase mice and sleep in the sun.')
     money_id = add_document('money.pdf', 'The stock market fell as interest rates rose.')
 
-    results = find_relevant_chunks('what do kittens do?', document_ids=[money_id])
+    results = find_relevant_chunks('what do cats do?', document_ids=[money_id])
 
     assert {r['filename'] for r in results} == {'money.pdf'}
 

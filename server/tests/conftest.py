@@ -1,5 +1,7 @@
+import hashlib
 import io
 import os
+import re
 import sys
 from types import SimpleNamespace
 
@@ -12,6 +14,22 @@ import services.db as db
 import routes.documents as documents
 import routes.chat as chat
 from app import app as flask_app
+
+
+def fake_embed(texts, input_type):
+    """Word-count vectors, so tests never call the Voyage API."""
+    vectors = []
+    for text in texts:
+        vector = [0.0] * 256
+        for word in re.findall(r'[a-z]+', text.lower()):
+            vector[int(hashlib.md5(word.encode()).hexdigest(), 16) % 256] += 1
+        vectors.append(vector)
+    return vectors
+
+
+@pytest.fixture(autouse=True)
+def fake_embeddings(monkeypatch):
+    monkeypatch.setattr('services.embedder.embed_texts', fake_embed)
 
 
 @pytest.fixture

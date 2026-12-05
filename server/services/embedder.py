@@ -1,12 +1,11 @@
 import json
+import os
 
-from sentence_transformers import SentenceTransformer
+import voyageai
 from services.db import execute_query
 
-# Loaded once at startup (small model, 384 numbers per text)
-print('Loading embedding model...')
-model = SentenceTransformer('all-MiniLM-L6-v2')
-print('Embedding model loaded')
+EMBED_MODEL = 'voyage-4-lite'
+BATCH_SIZE = 64
 
 
 def chunk_text(text, chunk_size=200, overlap=50):
@@ -25,9 +24,21 @@ def chunk_text(text, chunk_size=200, overlap=50):
     return chunks
 
 
+def embed_texts(texts, input_type):
+    """Embed a list of strings. input_type is 'document' for chunks, 'query' for questions."""
+    client = voyageai.Client(api_key=os.environ.get('VOYAGE_API_KEY'), max_retries=3)
+
+    embeddings = []
+    for start in range(0, len(texts), BATCH_SIZE):
+        batch = texts[start:start + BATCH_SIZE]
+        result = client.embed(batch, model=EMBED_MODEL, input_type=input_type)
+        embeddings.extend(result.embeddings)
+    return embeddings
+
+
 def embed_text(text):
-    """Turn a string into a list of 384 floats."""
-    return model.encode(text).tolist()
+    """Turn a question into a list of floats."""
+    return embed_texts([text], 'query')[0]
 
 
 def cosine_similarity(vec1, vec2):
@@ -48,7 +59,7 @@ def embed_and_store_document(document_id, text):
     print(f'Split document into {len(chunks)} chunks')
 
     # One batch call is much faster than embedding chunks one by one
-    embeddings = model.encode(chunks).tolist() if chunks else []
+    embeddings = embed_texts(chunks, 'document') if chunks else []
 
     for i, (chunk, embedding) in enumerate(zip(chunks, embeddings)):
         execute_query(
