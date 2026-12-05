@@ -21,3 +21,8 @@ build/
 
 *.db
 .pytest_cache/
+.neon
+/package.json
+/package-lock.json
+neon.ts
+.env.local
