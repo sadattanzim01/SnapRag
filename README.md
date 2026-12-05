@@ -2,7 +2,8 @@
 
 Chat with your documents. Upload PDFs and images, ask questions, and get answers with the exact sources they came from. Ask for a new document (a summary, a study guide, a comparison) and it opens as a PDF next to the chat.
 
-[IMAGE 1: docs/overview.png - the full app with the document viewer, chat, and generated PDF all open]
+<img width="1502" height="721" alt="Screenshot 2026-12-04 at 8 26 42 PM" src="https://github.com/user-attachments/assets/041338a4-c94d-44c7-b88c-db4178cd72bb">
+
 
 ---
 
@@ -17,7 +18,7 @@ Chat with your documents. Upload PDFs and images, ask questions, and get answers
 
 Claude is told to use only the document excerpts. If the answer isn't in your files, it says so instead of guessing.
 
-[IMAGE 2: docs/sources.png - a chat answer with the sources list expanded, showing file names and match percentages]
+<img width="2988" height="1440" alt="image" src="https://github.com/user-attachments/assets/a2888bc2-bd34-412c-a122-1ec16cf66a17">
 
 ---
 
