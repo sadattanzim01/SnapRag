@@ -226,6 +226,19 @@ Without DATABASE_URL, data is stored in a local SQLite file.
 
 ---
 
+## Deployment
+
+Live at **https://snap-rag.vercel.app**
+
+- **Frontend:** React app on Vercel (root directory `client`), pointed at the API with `REACT_APP_API_URL`
+- **Backend:** Flask API in a Docker container on Render, served by gunicorn. The image includes Tesseract for the OCR fallback
+- **Database:** Neon Postgres, used automatically when `DATABASE_URL` is set
+- **Embeddings and LLM:** Voyage AI and the Anthropic API
+- **Secrets** live in each host's environment settings and are never committed
+- **CORS** is limited to the Vercel domain through `CORS_ORIGINS`
+
+---
+
 ## Project Structure
 
 ```
@@ -236,10 +249,11 @@ SnapRag/
 │   │   ├── documents.py       # Upload, list, delete, serve files
 │   │   └── chat.py            # Retrieval + Claude answers
 │   ├── services/
-│   │   ├── db.py              # SQLite connection and tables
+│   │   ├── db.py              # Postgres/SQLite connection and tables
 │   │   ├── extractor.py       # PDF text, OCR, Claude vision
 │   │   └── embedder.py        # Chunking, embeddings, search
-│   └── tests/                 # pytest suite
+│   ├── tests/                 # pytest suite
+│   └── Dockerfile             # Container image for Render
 └── client/
     └── src/
         ├── App.tsx            # Layout and document list
@@ -258,8 +272,10 @@ SnapRag/
 - Similarity search runs in Python over every chunk, which is fine for a personal library but would need a vector database to scale
 - Generated documents are not saved, so they disappear on refresh
 - Scanned PDF pages use Tesseract, not Claude vision
-- Not deployed yet. The plan is hosted Postgres with pgvector and API-based embeddings
-
+- The free Render instance sleeps when idle, so the first request can take about 50 seconds
+- Uploaded original files are stored on Render's ephemeral disk and reset on redeploy. Documents and chunks persist in Neon, but opening an old original file may fail
+- Voyage's free tier is rate limited to 3 requests per minute
+- Moving similarity search into Postgres with pgvector is the next step for scaling
 ---
 
 ## Why This Project
