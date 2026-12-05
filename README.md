@@ -111,7 +111,6 @@ document as a PDF (html2pdf.js)
 |---|---|
 | **Claude (claude-sonnet-4-6)** | Answers questions, writes documents, reads images |
 | **Voyage AI (voyage-4-lite)** | Turns text into embeddings for search |
----
 
 ### Hosting
 | Tool | Purpose |
@@ -119,6 +118,8 @@ document as a PDF (html2pdf.js)
 | **Vercel** | Hosts the React frontend |
 | **Render** | Hosts the Flask API as a Docker container (free tier) |
 | **Neon** | Serverless Postgres database |
+
+---
 
 ## How the Main Parts Work
 
@@ -201,13 +202,14 @@ Create `server/.env`:
 
 ```
 ANTHROPIC_API_KEY=your_anthropic_key
-```
-
-Optional: set `REACT_APP_API_URL` in `client/.env` if the backend is not at `http://127.0.0.1:5001/api`.
-ANTHROPIC_API_KEY=your_anthropic_key
 VOYAGE_API_KEY=your_voyage_key
 # Optional: use Postgres instead of the local SQLite file
 DATABASE_URL=your_postgres_connection_string
+```
+
+Without `DATABASE_URL`, data is stored in a local SQLite file.
+
+Optional: set `REACT_APP_API_URL` in `client/.env` if the backend is not at `http://127.0.0.1:5001/api`.
 
 ### Run
 
@@ -276,6 +278,7 @@ SnapRag/
 - Uploaded original files are stored on Render's ephemeral disk and reset on redeploy. Documents and chunks persist in Neon, but opening an old original file may fail
 - Voyage's free tier is rate limited to 3 requests per minute
 - Moving similarity search into Postgres with pgvector is the next step for scaling
+
 ---
 
 ## Why This Project
