@@ -35,9 +35,10 @@ Claude is told to use only the document excerpts. If the answer isn't in your fi
 - **Resizable panels**: drag any divider, and the layout is remembered
 - **Clear error messages** from the server, shown in the UI
 
-[IMAGE 3: docs/generated-pdf.png - a generated document shown as a PDF in the right panel]
+<img width="3008" height="1438" alt="image" src="https://github.com/user-attachments/assets/64f257a9-1473-4421-85d9-872ee35a2ec8">
 
-[IMAGE 4: docs/image-upload.png - an uploaded image (like a poster) answered correctly in the chat]
+<img width="1568" height="753" alt="image" src="https://github.com/user-attachments/assets/126b3f2d-431d-433e-a44c-e3d190f96055">
+
 
 ---
 
