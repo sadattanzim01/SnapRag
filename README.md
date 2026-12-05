@@ -224,8 +224,6 @@ cd client
 npm start
 ```
 
-Without DATABASE_URL, data is stored in a local SQLite file.
-
 ---
 
 ## Deployment
