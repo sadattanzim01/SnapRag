@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import { FileText } from 'lucide-react';
 import { askQuestion, errorMessage, Source, GeneratedDoc } from '../api';
 
@@ -101,7 +102,7 @@ function Chat({ selectedIds, onDocument }: Props) {
                   m.text
                 ) : (
                   <div className="prose prose-invert prose-sm max-w-none">
-                    <ReactMarkdown>{m.text}</ReactMarkdown>
+                    <ReactMarkdown remarkPlugins={[remarkGfm]}>{m.text}</ReactMarkdown>
                   </div>
                 )}
               </div>
