@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import html2pdf from 'html2pdf.js';
 import { Download, X } from 'lucide-react';
 import { GeneratedDoc } from '../api';
@@ -27,7 +28,10 @@ function GeneratedPdf({ generated, onClose, dragging }: Props) {
     image: { type: 'jpeg', quality: 0.98 },
     html2canvas: { scale: 2 },
     jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-    pagebreak: { mode: ['css', 'legacy'] },
+    pagebreak: {
+      mode: ['css', 'legacy'],
+      avoid: ['h1', 'h2', 'h3', 'p', 'li', 'tr', 'pre'],
+    },
   };
 
   // Build a new PDF whenever a new document arrives
@@ -102,10 +106,10 @@ function GeneratedPdf({ generated, onClose, dragging }: Props) {
       <div style={{ position: 'fixed', left: '-10000px', top: 0 }}>
         <div
           ref={printRef}
-          className="prose max-w-none"
+          className="prose max-w-none prose-code:before:content-none prose-code:after:content-none"
           style={{ width: '700px', background: '#fff', color: '#111', padding: '8px' }}
         >
-          <ReactMarkdown>{stripCitations(generated.content)}</ReactMarkdown>
+          <ReactMarkdown remarkPlugins={[remarkGfm]}>{stripCitations(generated.content)}</ReactMarkdown>
         </div>
       </div>
     </div>
