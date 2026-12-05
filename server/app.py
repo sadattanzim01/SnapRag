@@ -9,8 +9,9 @@ load_dotenv(override=True)
 
 app = Flask(__name__)
 
-# Let the React app (port 3000) call this server (port 5001)
-CORS(app)
+# Let the React app call this server; production limits it to CORS_ORIGINS
+allowed_origins = [o.strip() for o in os.environ.get('CORS_ORIGINS', '*').split(',')]
+CORS(app, origins=allowed_origins)
 
 # Treat /api/documents and /api/documents/ as the same URL
 app.url_map.strict_slashes = False
