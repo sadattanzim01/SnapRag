@@ -152,7 +152,7 @@ pip install -r requirements-dev.txt
 python -m pytest -v
 ```
 
-[IMAGE 5: docs/tests.png - the terminal showing "44 passed"]
+<img width="1672" height="1442" alt="image" src="https://github.com/user-attachments/assets/4be3e3f8-9c3d-470b-8122-1298c5dc6c5e">
 
 ---
 
@@ -254,7 +254,6 @@ Most "chat with your PDF" demos stop at pasting text into a prompt. SnapRAG cove
 ## Author
 
 **Sadat Tanzim**
-Third-year Honours Computer Science (Co-op) student at the University of Windsor
-Project Coordinator at UWindsor AI Club | Formula Electric Windsor embedded systems team
+Honours Computer Science (Co-op) student at the University of Windsor
 
 [GitHub](https://github.com/sadattanzim01) · [LinkedIn](https://www.linkedin.com/in/sadattanzim01/)
